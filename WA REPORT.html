@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងការញែកស្តុកស្វាយចន្ទី - Welwilling</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <style> 
+        body { font-family: 'Kantumruy Pro', sans-serif; }
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body class="bg-gray-100 p-2 md:p-6">
+
+    <div class="max-w-6xl mx-auto bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+        <!-- Header -->
+        <div class="text-center border-b pb-4 mb-4">
+            <h1 class="text-xl md:text-2xl font-bold text-gray-800">Welwilling Agricultural Technology (Cambodia) Co.,Ltd</h1>
+            <p class="text-sm text-gray-600">Address: Prey Chhor, Kampong Cham</p>
+            <h2 class="text-lg font-bold text-blue-700 mt-1 tracking-wide">WA SORTING REPORT SYSTEM</h2>
+        </div>
+
+        <!-- Navigation Tabs (Sheets) -->
+        <div class="flex flex-wrap gap-2 border-b mb-6 no-print">
+            <button type="button" id="tabFormBtn" onclick="switchTab('form')" class="px-4 py-2.5 font-bold text-xs md:text-sm rounded-t-lg bg-blue-600 text-white shadow">
+                📝 Sheet 1: Form
+            </button>
+            <button type="button" id="tabHistoryBtn" onclick="switchTab('history')" class="px-4 py-2.5 font-bold text-xs md:text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300">
+                📊 Sheet 2: History
+            </button>
+            <button type="button" id="tabSummaryBtn" onclick="switchTab('summary')" class="px-4 py-2.5 font-bold text-xs md:text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300">
+                📦 Sheet 3: ស្តុកដើមមិនទាន់បែងចែក
+            </button>
+            <button type="button" id="tabSortedStockBtn" onclick="switchTab('sortedStock')" class="px-4 py-2.5 font-bold text-xs md:text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300">
+                🏷️ Sheet 4: ស្តុកបែងចែករួច (បូក/ដក)
+            </button>
+        </div>
+
+        <!-- SHEET 1: Form Section -->
+        <div id="formSection">
+            <form id="sortingForm">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 bg-gray-50 p-4 rounded-lg">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600">កាលបរិច្ឆេទ (Date)</label>
+                        <input type="date" id="date" class="w-full mt-1 p-2 border rounded-md text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600">ម៉ោងចាប់ផ្តើម (Start Time)</label>
+                        <input type="time" id="startTime" class="w-full mt-1 p-2 border rounded-md text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600">ម៉ោងបញ្ចប់ (End Time)</label>
+                        <input type="time" id="endTime" class="w-full mt-1 p-2 border rounded-md text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600">ប្រភេទ (Type)</label>
+                        <input type="text" id="type" placeholder="ឧ. WA 180" class="w-full mt-1 p-2 border rounded-md text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600">កូដ (Code)</label>
+                        <input type="text" id="code" placeholder="ឧ. A1826 G07" class="w-full mt-1 p-2 border rounded-md text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600">ទម្ងន់ដើមបញ្ចូល Input (kg)</label>
+                        <input type="number" id="inputKg" placeholder="0" oninput="calculate()" class="w-full mt-1 p-2 border rounded-md text-sm font-bold text-blue-600">
+                    </div>
+                </div>
+
+                <!-- Output Section -->
+                <div class="mb-6">
+                    <h3 class="text-md font-bold text-gray-700 mb-3">១. ទិន្នផលទទួលបាន (OUTPUT - kg)</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                        <div>
+                            <label class="block text-xs text-gray-600">WA160</label>
+                            <input type="number" id="out160" placeholder="0" oninput="calculate()" class="w-full p-2 border rounded-md text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-600">WA180</label>
+                            <input type="number" id="out180" placeholder="0" oninput="calculate()" class="w-full p-2 border rounded-md text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-600">WA210</label>
+                            <input type="number" id="out210" placeholder="0" oninput="calculate()" class="w-full p-2 border rounded-md text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-600">WA240</label>
+                            <input type="number" id="out240" placeholder="0" oninput="calculate()" class="w-full p-2 border rounded-md text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-600 text-red-600 font-semibold">BLACK</label>
+                            <input type="number" id="outBlack" placeholder="0" oninput="calculate()" class="w-full p-2 border border-red-300 rounded-md text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Calculations -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <div>
+                        <span class="block text-xs text-gray-600">ទិន្នផលសរុប (Total Output):</span>
+                        <span id="totalOutput" class="text-lg font-bold text-blue-800">0 kg</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-gray-600">ទម្ងន់បាត់បង់ (Loss Weight):</span>
+                        <span id="lossWeight" class="text-lg font-bold text-orange-600">0 kg</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-gray-600">អត្រាបាត់បង់ (Loss Rate):</span>
+                        <span id="lossRate" class="text-lg font-bold text-green-600">0 %</span>
+                        <span class="text-xs block text-gray-500">(បទដ្ឋាន &lt; 5%)</span>
+                    </div>
+                </div>
+
+                <!-- Raw Stock Unsorted Section -->
+                <div class="mb-6 bg-amber-50/70 p-4 rounded-lg border-2 border-amber-300 shadow-sm">
+                    <h3 class="text-md font-bold text-amber-800 mb-3 flex items-center gap-2">
+                        <span>📦</span> ២. ស្តុកដើមមិនទាន់បែងចែក (Raw Stock / Unsorted Stock)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700">ចូលថ្ងៃទី (Date)</label>
+                            <input type="date" id="rawDate" class="w-full mt-1 p-2 border border-amber-200 rounded-md text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700">កូដស្តុកដើម (Stock Code)</label>
+                            <input type="text" id="rawCode" placeholder="ឧ. RS-001" oninput="checkExistingStockCode()" class="w-full mt-1 p-2 border border-amber-200 rounded-md text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700">ប្រភេទស្តុកដើម (Stock Type)</label>
+                            <input type="text" id="rawType" placeholder="ឧ. ឆៅធម្មតា" class="w-full mt-1 p-2 border border-amber-200 rounded-md text-sm bg-white">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700">ប្រតិបត្តិការបូកដក (Operation)</label>
+                            <select id="rawOperation" class="w-full mt-1 p-2 border border-amber-200 rounded-md text-sm bg-white font-semibold">
+                                <option value="+"> (+) បន្ថែមស្តុក (Add)</option>
+                                <option value="-"> (-) ដកស្តុកចេញ (Deduct)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700">ទម្ងន់ចលនា (Movement Weight - kg)</label>
+                            <input type="number" id="rawWeight" placeholder="0" class="w-full mt-1 p-2 border border-amber-200 rounded-md text-sm font-bold text-amber-700 bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700">អ្នកបញ្ចូល (Prepared By)</label>
+                            <input type="text" id="rawPreparedBy" placeholder="ឈ្មោះអ្នកបញ្ចូល..." class="w-full mt-1 p-2 border border-amber-200 rounded-md text-sm bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Details -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-xs text-gray-600">អ្នករៀបចំរបាយការណ៍ (Prepared By)</label>
+                        <input type="text" id="preparedBy" placeholder="ឈ្មោះអ្នកបញ្ចូល..." class="w-full mt-1 p-2 border rounded-md text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-600">មតិយោបល់ (Comment)</label>
+                        <input type="text" id="comment" placeholder="បញ្ចូលកំណត់ចំណាំ..." class="w-full mt-1 p-2 border rounded-md text-sm">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col md:flex-row gap-3">
+                    <button type="button" onclick="saveRecord()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow transition">
+                        💾 រក្សាទុកទិន្នន័យ (Save Data)
+                    </button>
+                    <button type="button" onclick="window.print()" class="bg-gray-700 hover:bg-gray-800 text-white font-bold px-6 py-3 rounded-lg shadow transition">
+                        🖨️ បោះពុម្ព (Print)
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- SHEET 2: History Section -->
+        <div id="historySection" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-gray-800">📋 ប្រវត្តិរបាយការណ៍ និងទិន្នផលទទួលបាន (History & Output)</h3>
+                <button onclick="exportCSV()" class="no-print bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2 rounded shadow">
+                    📥 ទាញយកជា Excel/CSV
+                </button>
+            </div>
+
+            <div class="overflow-x-auto border rounded-lg">
+                <table class="w-full text-xs text-left text-gray-600">
+                    <thead class="bg-gray-200 text-gray-700 uppercase">
+                        <tr>
+                            <th class="p-2 border">កាលបរិច្ឆេទ (Date)</th>
+                            <th class="p-2 border">ប្រភេទ (Type)</th>
+                            <th class="p-2 border">Input (kg)</th>
+                            <th class="p-2 border bg-blue-100 text-blue-800">WA160</th>
+                            <th class="p-2 border bg-blue-100 text-blue-800">WA180</th>
+                            <th class="p-2 border bg-blue-100 text-blue-800">WA210</th>
+                            <th class="p-2 border bg-blue-100 text-blue-800">WA240</th>
+                            <th class="p-2 border bg-red-50 text-red-700">BLACK</th>
+                            <th class="p-2 border">Output សរុប (Total)</th>
+                            <th class="p-2 border">Loss (kg)</th>
+                            <th class="p-2 border">Loss Rate</th>
+                            <th class="p-2 border bg-amber-50 text-amber-900">ស្តុកដើម (Raw Stock)</th>
+                            <th class="p-2 border">អ្នកបញ្ចូល (By)</th>
+                            <th class="p-2 border no-print text-center">សកម្មភាព (Action)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTable">
+                        <!-- History Rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SHEET 3: Raw Stock History & Balance Section -->
+        <div id="summarySection" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-gray-800">📦 ប្រវត្តិ និងតុល្យភាពស្តុកដើមមិនទាន់បែងចែក</h3>
+                <button onclick="exportRawStockCSV()" class="no-print bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2 rounded shadow">
+                    📥 ទាញយកជា Excel/CSV
+                </button>
+            </div>
+
+            <div class="mb-6 bg-amber-50 p-4 rounded-lg border border-amber-300 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="w-full md:w-1/2">
+                    <label class="block text-xs font-bold text-amber-900 mb-1">🔍 ជ្រើសរើសកូដស្តុកមិនទាន់បែងចែក:</label>
+                    <select id="codeFilterDropdown" onchange="filterMovementBySelectedCode()" class="w-full p-2.5 border border-amber-300 rounded-md text-sm font-semibold bg-white text-gray-800 focus:outline-none">
+                        <option value="ALL">-- បង្ហាញកូដទាំងអស់ --</option>
+                    </select>
+                </div>
+                <div class="w-full md:w-1/2 bg-white p-3 rounded-lg border border-amber-200 flex justify-between items-center shadow-sm">
+                    <div>
+                        <span class="block text-xs text-gray-500">កូដជ្រើសរើស: <b id="selectedCodeLabel" class="text-amber-900">ALL</b></span>
+                        <span class="text-xs text-gray-500">ប្រភេទ: <b id="selectedTypeLabel" class="text-gray-700">-</b></span>
+                    </div>
+                    <div class="text-right">
+                        <span class="block text-xs text-gray-500">តុល្យភាពសរុប:</span>
+                        <span id="selectedBalanceValue" class="text-base font-bold text-blue-700">0 kg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-sm font-bold text-gray-800 mb-2">📜 ប្រវត្តិចលនាស្តុកដើមមិនទាន់បែងចែក</h4>
+                <div class="overflow-x-auto border rounded-lg max-h-[500px] overflow-y-auto">
+                    <table class="w-full text-xs text-left text-gray-600">
+                        <thead class="bg-amber-100 text-amber-900 uppercase sticky top-0">
+                            <tr>
+                                <th class="p-2 border">កាលបរិច្ឆេទចលនា</th>
+                                <th class="p-2 border bg-amber-200 text-amber-950">ចូលថ្ងៃទី</th>
+                                <th class="p-2 border">កូដស្តុកដើម</th>
+                                <th class="p-2 border">ប្រភេទស្តុកដើម</th>
+                                <th class="p-2 border text-center">ប្រតិបត្តិការ (+/-)</th>
+                                <th class="p-2 border text-right">ទម្ងន់ចលនា (kg)</th>
+                                <th class="p-2 border text-right bg-amber-50">តុល្យភាព (kg)</th>
+                                <th class="p-2 border">អ្នកបញ្ចូល</th>
+                                <th class="p-2 border no-print text-center">សកម្មភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rawStockTable">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHEET 4: Sorted Stock Section (With Manual Deduct/Out Feature) -->
+        <div id="sortedStockSection" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-gray-800">🏷️ ស្តុកបែងចែករួច (WA 160, 180, 210, 240, Black) - បូក/ដក</h3>
+                <button onclick="exportSortedStockCSV()" class="no-print bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2 rounded shadow">
+                    📥 ទាញយកជា Excel/CSV
+                </button>
+            </div>
+
+            <!-- Form for Manual Deduct / Add directly on Sorted Stock -->
+            <div class="mb-6 bg-blue-50 p-4 rounded-lg border-2 border-blue-300 shadow-sm no-print">
+                <h4 class="text-sm font-bold text-blue-900 mb-2">➕➖ បញ្ចូលចលនាដក/បន្ថែមស្តុកបែងចែករួច (Manual Out/In)</h4>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700">កាលបរិច្ឆេទ (Date)</label>
+                        <input type="date" id="sortedActionDate" class="w-full mt-1 p-2 border rounded-md text-sm bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700">ជ្រើសរើសប្រភេទ (Category)</label>
+                        <select id="sortedActionCat" class="w-full mt-1 p-2 border rounded-md text-sm bg-white font-semibold">
+                            <option value="WA160">WA 160</option>
+                            <option value="WA180">WA 180</option>
+                            <option value="WA210">WA 210</option>
+                            <option value="WA240">WA 240</option>
+                            <option value="BLACK">Black & Broken</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700">ប្រតិបត្តិការ (Operation)</label>
+                        <select id="sortedActionOp" class="w-full mt-1 p-2 border rounded-md text-sm bg-white font-semibold">
+                            <option value="-">(-) ដកចេញ (Deduct/Sell)</option>
+                            <option value="+">(+) បន្ថែមចូល (Add)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700">ទម្ងន់ចលនា (Weight - kg)</label>
+                        <input type="number" id="sortedActionWeight" placeholder="0" class="w-full mt-1 p-2 border rounded-md text-sm font-bold text-blue-700 bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700">អ្នកដក/បញ្ជាក់ (By)</label>
+                        <input type="text" id="sortedActionBy" placeholder="ឈ្មោះអ្នកធ្វើ..." class="w-full mt-1 p-2 border rounded-md text-sm bg-white">
+                    </div>
+                </div>
+                <div class="text-right">
+                    <button type="button" onclick="saveSortedAction()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 py-2 rounded shadow">
+                        💾 រក្សាទុកចលនាស្តុកបែងចែករួច
+                    </button>
+                </div>
+            </div>
+
+            <!-- Current Balances Box for Sorted Stock -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+                <div class="bg-white p-3 rounded-lg border border-blue-200 shadow-sm text-center">
+                    <span class="block text-xs text-gray-500">តុល្យភាព WA160</span>
+                    <span id="bal160" class="text-base font-bold text-blue-800">0 kg</span>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-blue-200 shadow-sm text-center">
+                    <span class="block text-xs text-gray-500">តុល្យភាព WA180</span>
+                    <span id="bal180" class="text-base font-bold text-blue-800">0 kg</span>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-blue-200 shadow-sm text-center">
+                    <span class="block text-xs text-gray-500">តុល្យភាព WA210</span>
+                    <span id="bal210" class="text-base font-bold text-blue-800">0 kg</span>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-blue-200 shadow-sm text-center">
+                    <span class="block text-xs text-gray-500">តុល្យភាព WA240</span>
+                    <span id="bal240" class="text-base font-bold text-blue-800">0 kg</span>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-red-200 shadow-sm text-center col-span-2 md:col-span-1">
+                    <span class="block text-xs text-gray-500">តុល្យភាព BLACK</span>
+                    <span id="balBlack" class="text-base font-bold text-red-600">0 kg</span>
+                </div>
+            </div>
+
+            <!-- Sorted Stock Table -->
+            <div>
+                <h4 class="text-sm font-bold text-gray-800 mb-2">📜 ប្រវត្តិចលនាស្តុកបែងចែករួច (Production & Manual Movements)</h4>
+                <div class="overflow-x-auto border rounded-lg max-h-[500px] overflow-y-auto">
+                    <table class="w-full text-xs text-left text-gray-600">
+                        <thead class="bg-blue-100 text-blue-950 uppercase sticky top-0">
+                            <tr>
+                                <th class="p-2 border">កាលបរិច្ឆេទ (Date)</th>
+                                <th class="p-2 border">ប្រភព/សកម្មភាព (Source/Action)</th>
+                                <th class="p-2 border text-center">ប្រតិបត្តិការ (+/-)</th>
+                                <th class="p-2 border text-right bg-blue-50">WA160 (kg)</th>
+                                <th class="p-2 border text-right bg-blue-50">WA180 (kg)</th>
+                                <th class="p-2 border text-right bg-blue-50">WA210 (kg)</th>
+                                <th class="p-2 border text-right bg-blue-50">WA240 (kg)</th>
+                                <th class="p-2 border text-right bg-red-50 text-red-700">BLACK (kg)</th>
+                                <th class="p-2 border">អ្នកធ្វើចលនា (By)</th>
+                                <th class="p-2 border no-print text-center">សកម្មភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sortedStockTable">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('date').valueAsDate = new Date();
+        document.getElementById('rawDate').valueAsDate = new Date();
+        document.getElementById('sortedActionDate').valueAsDate = new Date();
+
+        function switchTab(tab) {
+            const formSec = document.getElementById('formSection');
+            const historySec = document.getElementById('historySection');
+            const summarySec = document.getElementById('summarySection');
+            const sortedSec = document.getElementById('sortedStockSection');
+            
+            const tabFormBtn = document.getElementById('tabFormBtn');
+            const tabHistoryBtn = document.getElementById('tabHistoryBtn');
+            const tabSummaryBtn = document.getElementById('tabSummaryBtn');
+            const tabSortedBtn = document.getElementById('tabSortedStockBtn');
+
+            const inactiveClass = 'px-4 py-2.5 font-bold text-xs md:text-sm rounded-t-lg bg-gray-200 text-gray-700 hover:bg-gray-300';
+            const activeClass = 'px-4 py-2.5 font-bold text-xs md:text-sm rounded-t-lg bg-blue-600 text-white shadow';
+
+            formSec.classList.add('hidden');
+            historySec.classList.add('hidden');
+            summarySec.classList.add('hidden');
+            sortedSec.classList.add('hidden');
+
+            tabFormBtn.className = inactiveClass;
+            tabHistoryBtn.className = inactiveClass;
+            tabSummaryBtn.className = inactiveClass;
+            tabSortedBtn.className = inactiveClass;
+
+            if (tab === 'form') {
+                formSec.classList.remove('hidden');
+                tabFormBtn.className = activeClass;
+            } else if (tab === 'history') {
+                historySec.classList.remove('hidden');
+                tabHistoryBtn.className = activeClass;
+                loadHistory();
+            } else if (tab === 'summary') {
+                summarySec.classList.remove('hidden');
+                tabSummaryBtn.className = activeClass;
+                loadRawStockHistory();
+            } else if (tab === 'sortedStock') {
+                sortedSec.classList.remove('hidden');
+                tabSortedBtn.className = activeClass;
+                loadSortedStock();
+            }
+        }
+
+        function checkExistingStockCode() {
+            let codeInput = document.getElementById('rawCode').value.trim();
+            if (!codeInput) return;
+
+            let reports = JSON.parse(localStorage.getItem('wa_reports')) || [];
+            let found = reports.find(r => r.rawCode === codeInput && r.rawType && r.rawType !== '-');
+            if (found) {
+                document.getElementById('rawType').value = found.rawType;
+                if (found.rawDate) {
+                    document.getElementById('rawDate').value = found.rawDate;
+                }
+            }
+        }
+
+        function calculate() {
+            const inputKg = parseFloat(document.getElementById('inputKg').value) || 0;
+            const w160 = parseFloat(document.getElementById('out160').value) || 0;
+            const w180 = parseFloat(document.getElementById('out180').value) || 0;
+            const w210 = parseFloat(document.getElementById('out210').value) || 0;
+            const w240 = parseFloat(document.getElementById('out240').value) || 0;
+            const black = parseFloat(document.getElementById('outBlack').value) || 0;
+
+            const totalOut = w160 + w180 + w210 + w240 + black;
+            document.getElementById('totalOutput').innerText = totalOut.toLocaleString() + ' kg';
+
+            const lossWeight = inputKg - totalOut;
+            const lossRate = inputKg > 0 ? ((lossWeight / inputKg) * 100).toFixed(2) : 0;
+
+            document.getElementById('lossWeight').innerText = lossWeight.toLocaleString() + ' kg';
+            
+            const rateElem = document.getElementById('lossRate');
+            rateElem.innerText = lossRate + ' %';
+            rateElem.className = parseFloat(lossRate) > 5 ? 'text-lg font-bold text-red-600' : 'text-lg font-bold text-green-600';
+
+            return { inputKg, w160, w180, w210, w240, black, totalOut, lossWeight, lossRate };
+        }
+
+        function saveRecord() {
+            const typeVal = document.getElementById('type').value.trim();
+            const inputKgVal = parseFloat(document.getElementById('inputKg').value) || 0;
+            const rawWeightVal = parseFloat(document.getElementById('rawWeight').value) || 0;
+            const rawCodeVal = document.getElementById('rawCode').value.trim();
+            const rawTypeVal = document.getElementById('rawType').value.trim();
+            let rawDateVal = document.getElementById('rawDate').value;
+
+            if (!typeVal && inputKgVal <= 0 && rawWeightVal <= 0) {
+                alert("សូមបំពេញទិន្នន័យយ៉ាងហោចណាស់មួយផ្នែកសិន!");
+                return;
+            }
+
+            if (rawWeightVal > 0 && (!rawCodeVal || !rawTypeVal)) {
+                alert("សូមបញ្ចូល 'កូដស្តុកដើម' និង 'ប្រភេទស្តុកដើម' ឱ្យបានគ្រប់គ្រាន់!");
+                return;
+            }
+
+            let reports = JSON.parse(localStorage.getItem('wa_reports')) || [];
+            if (rawCodeVal) {
+                let existingWithSameCode = reports.find(r => r.rawCode === rawCodeVal && r.rawDate);
+                if (existingWithSameCode) {
+                    rawDateVal = existingWithSameCode.rawDate;
+                }
+            }
+
+            const calc = calculate();
+            
+            const record = {
+                id: Date.now(),
+                hasForm1: (typeVal !== "" || inputKgVal > 0),
+                isManualSortedAction: false,
+                date: document.getElementById('date').value,
+                type: typeVal || '-',
+                code: document.getElementById('code').value.trim() || '-',
+                inputKg: inputKgVal,
+                w160: calc.w160,
+                w180: calc.w180,
+                w210: calc.w210,
+                w240: calc.w240,
+                black: calc.black,
+                totalOut: calc.totalOut,
+                lossWeight: calc.lossWeight,
+                lossRate: calc.lossRate,
+                rawDate: rawDateVal || new Date().toISOString().split('T')[0],
+                rawCode: rawCodeVal || '-',
+                rawType: rawTypeVal || '-',
+                rawOperation: document.getElementById('rawOperation').value,
+                rawWeight: rawWeightVal,
+                rawPreparedBy: document.getElementById('rawPreparedBy').value || '-',
+                preparedBy: document.getElementById('preparedBy').value || '-'
+            };
+
+            reports.push(record);
+            localStorage.setItem('wa_reports', JSON.stringify(reports));
+
+            alert("ទិន្នន័យត្រូវបានរក្សាទុកដោយជោគជ័យ!");
+            document.getElementById('sortingForm').reset();
+            document.getElementById('date').valueAsDate = new Date();
+            document.getElementById('rawDate').valueAsDate = new Date();
+            calculate();
+        }
+
+        function loadHistory() {
+            let reports = JSON.parse(localStorage.getItem('wa_reports')) || [];
+            const tbody = document.getElementById('historyTable');
+            tbody.innerHTML = '';
+
+            const historyReports = reports.filter(r => r.hasForm1 === true && !r.isManualSortedAction);
+
+            if(historyReports.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="14" class="text-center p-4 text-gray-400">មិនទាន់មានទិន្នន័យរបាយការណ៍ញែកស្តុកនៅឡើយទេ</td></tr>`;
+                return;
+            }
+
+            historyReports.slice().reverse().forEach((r) => {
+                const row = `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-2 border">${r.date}</td>
+                        <td class="p-2 border font-semibold">${r.type} (${r.code})</td>
+                        <td class="p-2 border">${r.inputKg.toLocaleString()}</td>
+                        <td class="p-2 border bg-blue-50">${(r.w160 || 0).toLocaleString()}</td>
+                        <td class="p-2 border bg-blue-50">${(r.w180 || 0).toLocaleString()}</td>
+                        <td class="p-2 border bg-blue-50">${(r.w210 || 0).toLocaleString()}</td>
+                        <td class="p-2 border bg-blue-50">${(r.w240 || 0).toLocaleString()}</td>
+                        <td class="p-2 border bg-red-50 text-red-600">${(r.black || 0).toLocaleString()}</td>
+                        <td class="p-2 border text-blue-700 font-bold">${r.totalOut.toLocaleString()}</td>
+                        <td class="p-2 border text-orange-600">${r.lossWeight.toLocaleString()}</td>
+                        <td class="p-2 border ${parseFloat(r.lossRate) > 5 ? 'text-red-600 font-bold' : 'text-green-600'}">${r.lossRate}%</td>
+                        <td class="p-2 border bg-amber-50 text-xs">
+                            ${r.rawDate} | <b>${r.rawCode}</b> | ${r.rawType} | <span class="font-bold text-amber-700">${r.rawOperation} ${r.rawWeight.toLocaleString()}kg</span> (${r.rawPreparedBy})
+                        </td>
+                        <td class="p-2 border">${r.preparedBy}</td>
+                        <td class="p-2 border no-print text-center">
+                            <button onclick="deleteRecord(${r.id})" class="text-red-500 hover:text-red-700 font-bold">លុប</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        let globalProcessedRows = [];
+        let globalCodeBalances = {};
+        let globalCodeTypes = {};
+
+        function loadRawStockHistory() {
+            let reports = JSON.parse(localStorage.getItem('wa_reports')) || [];
+            const rawReports = reports.filter(r => r.rawWeight > 0 || (r.rawCode && r.rawCode !== '-'));
+
+            globalCodeBalances = {};
+            globalCodeTypes = {};
+            let codeFirstDates = {};
+            globalProcessedRows = [];
+
+            rawReports.forEach((r) => {
+                let code = r.rawCode;
+                if (!codeFirstDates[code]) {
+                    codeFirstDates[code] = r.rawDate;
+                    globalCodeTypes[code] = r.rawType;
+                    globalCodeBalances[code] = 0;
+                } else {
+                    r.rawDate = codeFirstDates[code];
+                    if (r.rawType && r.rawType !== '-') {
+                        globalCodeTypes[code] = r.rawType;
+                    }
+                }
+
+                let weight = parseFloat(r.rawWeight) || 0;
+                if (r.rawOperation === '+') {
+                    globalCodeBalances[code] += weight;
+                } else if (r.rawOperation === '-') {
+                    globalCodeBalances[code] -= weight;
+                }
+
+                globalProcessedRows.push({
+                    ...r,
+                    fixedDate: codeFirstDates[code],
+                    fixedType: globalCodeTypes[code],
+                    currentBalance: globalCodeBalances[code]
+                });
+            });
+
+            const dropdown = document.getElementById('codeFilterDropdown');
+            let currentSelected = dropdown.value;
+            dropdown.innerHTML = `<option value="ALL">-- បង្ហាញកូដទាំងអស់ --</option>`;
+            
+            for (let code in globalCodeBalances) {
+                let opt = document.createElement('option');
+                opt.value = code;
+                opt.textContent = `${code} (${globalCodeTypes[code]})`;
+                dropdown.appendChild(opt);
+            }
+
+            dropdown.value = globalCodeBalances[currentSelected] ? currentSelected : 'ALL';
+            filterMovementBySelectedCode();
+        }
+
+        function filterMovementBySelectedCode() {
+            const selectedCode = document.getElementById('codeFilterDropdown').value;
+            const tbody = document.getElementById('rawStockTable');
+            tbody.innerHTML = '';
+
+            let filteredRows = globalProcessedRows;
+            let totalBal = 0;
+            let typeName = '-';
+
+            if (selectedCode !== 'ALL') {
+                filteredRows = globalProcessedRows.filter(r => r.rawCode === selectedCode);
+                totalBal = globalCodeBalances[selectedCode] || 0;
+                typeName = globalCodeTypes[selectedCode] || '-';
+                document.getElementById('selectedCodeLabel').innerText = selectedCode;
+                document.getElementById('selectedTypeLabel').innerText = typeName;
+                document.getElementById('selectedBalanceValue').innerText = totalBal.toLocaleString() + ' kg';
+            } else {
+                document.getElementById('selectedCodeLabel').innerText = 'ALL';
+                document.getElementById('selectedTypeLabel').innerText = 'គ្រប់កូដទាំងអស់';
+                for(let c in globalCodeBalances) {
+                    totalBal += globalCodeBalances[c];
+                }
+                document.getElementById('selectedBalanceValue').innerText = totalBal.toLocaleString() + ' kg';
+            }
+
+            if (filteredRows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center p-4 text-gray-400">មិនមានទិន្នន័យចលនាស្តុកសម្រាប់កូដនេះទេ</td></tr>`;
+                return;
+            }
+
+            filteredRows.slice().reverse().forEach((r) => {
+                const opColor = r.rawOperation === '+' ? 'text-green-600 font-bold' : 'text-red-600 font-bold';
+                const row = `
+                    <tr class="border-b hover:bg-amber-50/50">
+                        <td class="p-2 border font-medium text-gray-600">${r.date || r.fixedDate}</td>
+                        <td class="p-2 border font-bold text-amber-900 bg-amber-50">${r.fixedDate}</td>
+                        <td class="p-2 border font-semibold text-gray-800">${r.rawCode}</td>
+                        <td class="p-2 border">${r.fixedType}</td>
+                        <td class="p-2 border text-center ${opColor}">${r.rawOperation}</td>
+                        <td class="p-2 border text-right font-bold ${opColor}">${r.rawWeight.toLocaleString()} kg</td>
+                        <td class="p-2 border text-right font-bold text-blue-800 bg-amber-50/50">${r.currentBalance.toLocaleString()} kg</td>
+                        <td class="p-2 border">${r.rawPreparedBy}</td>
+                        <td class="p-2 border no-print text-center">
+                            <button onclick="deleteRecord(${r.id})" class="text-red-500 hover:text-red-700 font-bold">លុប</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // --- SHEET 4 Logic: Sorted Stock with In/Out Operations ---
+        function saveSortedAction() {
+            const date = document.getElementById('sortedActionDate').value;
+            const cat = document.getElementById('sortedActionCat').value;
+            const op = document.getElementById('sortedActionOp').value;
+            const weight = parseFloat(document.getElementById('sortedActionWeight').value) || 0;
+            const by = document.getElementById('sortedActionBy').value.trim() || '-';
+
+            if (weight <= 0) {
+                alert("សូមបញ្ចូលទម្ងន់ឱ្យបានត្រឹមត្រូវ!");
+                return;
+            }
+
+            let reports = JSON.parse(localStorage.getItem('wa_reports')) || [];
+            
+            const record = {
+                id: Date.now(),
+                hasForm1: false,
+                isManualSortedAction: true,
+                date: date,
+                manualCat: cat,
+                manualOp: op,
+                manualWeight: weight,
+                manualBy: by,
+                w160: cat === 'WA160' ? (op === '+' ? weight : -weight) : 0,
+                w180: cat === 'WA180' ? (op === '+' ? weight : -weight) : 0,
+                w210: cat === 'WA210' ? (op === '+' ? weight : -weight) : 0,
+                w240: cat === 'WA240' ? (op === '+' ? weight : -weight) : 0,
+                black: cat === 'BLACK' ? (op === '+' ? weight : -weight) : 0,
+                preparedBy: by
+            };
+
+            reports.push(record);
+            localStorage.setItem('wa_reports', JSON.stringify(reports));
+
+            alert("ចលនាស្តុកបែងចែករួចត្រូវបានរក្សាទុក!");
+            document.getElementById('sortedActionWeight').value = '';
+            document.getElementById('sortedActionBy').value = '';
+            loadSortedStock();
+        }
+
+        function loadSortedStock() {
+            let reports = JSON.parse(localStorage.getItem('wa_reports')) || [];
+            const tbody = document.getElementById('sortedStockTable');
+            tbody.innerHTML = '';
+
+            let bal160 = 0, bal180 = 0, bal210 = 0, bal240 = 0, balBlack = 0;
+            let rowsToDisplay = [];
+
+            reports.forEach(r => {
+                let add160 = 0, add180 = 0, add210 = 0, add240 = 0, addBlack = 0;
+                let sourceDesc = '';
+                let opSign = '+';
+                let actionBy = r.preparedBy || '-';
+
+                if (r.hasForm1 === true) {
+                    add160 = r.w160 || 0;
+                    add180 = r.w180 || 0;
+                    add210 = r.w210 || 0;
+                    add240 = r.w240 || 0;
+                    addBlack = r.black || 0;
+                    sourceDesc = `ផលិតផលចេញពី Form (${r.type} - ${r.code})`;
+                    opSign = '+';
+
+                    bal160 += add160;
+                    bal180 += add180;
+                    bal210 += add210;
+                    bal240 += add240;
+                    balBlack += addBlack;
+                } else if (r.isManualSortedAction === true) {
+                    let w = r.manualWeight || 0;
+                    opSign = r.manualOp;
+                    let multiplier = opSign === '+' ? 1 : -1;
+
+                    if (r.manualCat === 'WA160') { add160 = w * multiplier; bal160 += add160; }
+                    if (r.manualCat === 'WA180') { add180 = w * multiplier; bal180 += add180; }
+                    if (r.manualCat === 'WA210') { add210 = w * multiplier; bal210 += add210; }
+                    if (r.manualCat === 'WA240') { add240 = w * multiplier; bal240 += add240; }
+                    if (r.manualCat === 'BLACK') { addBlack = w * multiplier; balBlack += addBlack; }
+
+                    sourceDesc = `ចលនាកែតម្រូវ/ដកលក់ (${r.manualCat})`;
+                    actionBy = r.manualBy || '-';
+                }
+
+                if (add160 !== 0 || add180 !== 0 || add210 !== 0 || add240 !== 0 || addBlack !== 0) {
+                    rowsToDisplay.push({
+                        ...r,
+                        sourceDesc,
+                        opSign,
+                        add160, add180, add210, add240, addBlack,
+                        actionBy
+                    });
+                }
+            });
+
+            // Update top balance boxes
+            document.getElementById('bal160').innerText = bal160.toLocaleString() + ' kg';
+            document.getElementById('bal180').innerText = bal180.toLocaleString() + ' kg';
+            document.getElementById('bal210').innerText = bal210.toLocaleString() + ' kg';
+            document.getElementById('bal240').innerText = bal240.toLocaleString() + ' kg';
+            document.getElementById('balBlack').innerText = balBlack.toLocaleString() + ' kg';
+
+            if (rowsToDisplay.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="text-center p-4 text-gray-400">មិនទាន់មានទិន្នន័យស្តុកបែងចែករួចនៅឡើយទេ</td></tr>`;
+                return;
+            }
+
+            rowsToDisplay.slice().reverse().forEach(r => {
+                const opColor = r.opSign === '+' ? 'text-green-600 font-bold' : 'text-red-600 font-bold';
+                const row = `
+                    <tr class="border-b hover:bg-blue-50/50">
+                        <td class="p-2 border font-medium">${r.date}</td>
+                        <td class="p-2 border font-semibold text-gray-800">${r.sourceDesc}</td>
+                        <td class="p-2 border text-center ${opColor}">${r.opSign}</td>
+                        <td class="p-2 border text-right bg-blue-50/50 font-semibold text-blue-800">${r.add160 !== 0 ? r.add160.toLocaleString() : '-'}</td>
+                        <td class="p-2 border text-right bg-blue-50/50 font-semibold text-blue-800">${r.add180 !== 0 ? r.add180.toLocaleString() : '-'}</td>
+                        <td class="p-2 border text-right bg-blue-50/50 font-semibold text-blue-800">${r.add210 !== 0 ? r.add210.toLocaleString() : '-'}</td>
+                        <td class="p-2 border text-right bg-blue-50/50 font-semibold text-blue-800">${r.add240 !== 0 ? r.add240.toLocaleString() : '-'}</td>
+                        <td class="p-2 border text-right bg-red-50/50 font-semibold text-red-600">${r.addBlack !== 0 ? r.addBlack.toLocaleString() : '-'}</td>
+                        <td class="p-2 border">${r.actionBy}</td>
+                        <td class="p-2 border no-print text-center">
+                            <button onclick="deleteRecord(${r.id})" class="text-red-500 hover:text-red-700 font-bold">លុប</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function deleteRecord(id) {
+            if(confirm("តើអ្នកប្រាកដថាចង់លុបទិន្នន័យនេះមែនទេ?")) {
+                let reports = JSON.parse(localStorage.getItem('wa_reports')) || [];
+                reports = reports.filter(r => r.id !== id);
+                localStorage.setItem('wa_reports', JSON.stringify(reports));
+                loadHistory();
+                loadRawStockHistory();
+                loadSortedStock();
+            }
+        }
+
+        function exportSortedStockCSV() {
+            let reports = JSON.parse(localStorage.getItem('wa_reports')) || [];
+            if(reports.length === 0) return alert("គ្មានទិន្នន័យសម្រាប់ Export ទេ!");
+
+            let csv = "Date,Source/Action,Operation,WA160,WA180,WA210,WA240,Black,Prepared By\n";
+            reports.forEach(r => {
+                if(r.hasForm1 || r.isManualSortedAction) {
+                    let w160 = r.w160 || 0;
+                    let w180 = r.w180 || 0;
+                    let w210 = r.w210 || 0;
+                    let w240 = r.w240 || 0;
+                    let black = r.black || 0;
+                    let op = r.isManualSortedAction ? r.manualOp : '+';
+                    let desc = r.isManualSortedAction ? `Manual (${r.manualCat})` : `Form (${r.type})`;
+                    let by = r.isManualSortedAction ? r.manualBy : r.preparedBy;
+                    csv += `${r.date},"${desc}",${op},${w160},${w180},${w210},${w240},${black},${by}\n`;
+                }
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', 'Sorted_Stock_Movement.csv');
+            a.click();
+        }
+
+        window.onload = function() {
+            calculate();
+        };
+    </script>
+</body>
+</html>
